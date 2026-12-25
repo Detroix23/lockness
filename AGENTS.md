@@ -8,7 +8,7 @@ Lockness is a minimal, local-first CLI/TUI agent harness written in Go. It targe
 
 - Initialized the repository and README.
 - Added this agent guidance file.
-- No harness implementation exists yet.
+- Scaffolded the Go project and main entrypoint.
 
 ## Plan
 
@@ -24,8 +24,13 @@ Current structure:
 ```text
 AGENTS.md
 README.md
+justfile
+go.mod
+go.sum
 .gitignore
 .vscode/settings.json
+cmd/
+internal/
 ```
 
 Tooling: Go, a local model runtime such as Ollama, and optional SearXNG for web search. The Go project layout should remain minimal and evolve only as the harness requires.
@@ -49,3 +54,24 @@ No tool or MCP server should be enabled implicitly.
 - **Configurability:** tools and MCP servers must be opt-in, configurable, and limited to the essential set.
 - **Sandboxing:** add sandboxing options after the first working version.
 - **Scope:** personal use only; not production-ready.
+
+## Working instructions
+
+**General instruction** :
+- Do only **one step at a time** : always plan before acting, and sum up what was done during this step.
+- Use the `justfile` for all non-destructive commands, including Git. If a command has no recipe, ask before using a direct fallback.
+- Stop and ask before running destructive or state-discarding commands, such as `git reset --hard`, `git clean -fd`, or force-pushes.
+- Edit on `dev` by default. Ask before committing or pushing.
+- Before pushing to `main`, run `just test`, `just vet`, and `just build`; all must pass. Ask for approval before pushing to `main`.
+- If requirements are unclear or a risk is uncertain, stop and ask for details. Clearly state all assumptions and potential errors in your response. The goal is a well-founded app, not a hastily done, unstable piece of software.
+
+
+**Code instructions**, must be enforced :
+- Every function must do one and only one thing : divide in multiple subfunction a complex function, even if they are used only once.
+- Avoid monolithic code, prefer semantic-friendly code.
+- Document every code element—including unchanged code—with concise documentation written for human reviewers.
+    - describe each function arguments ;
+    - it is not necessary to reference the code item when documenting itself ;
+    - be sure to use backticks \` when reference codes 
+    - _e.g_: documenting `sum(a int, b int)` can be "Adds two `int`s, `a` and `b`, and returns their sum". 
+- prefer concise full name over abbreviations for function, variable, structures, fields name. _E.g_: `model` instead of `m`, `builder` instead of `b`, `context` instead of `ctx`.

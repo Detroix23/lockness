@@ -21,13 +21,16 @@ type StreamFunc func(Chunk) error
 // mock implementation of this interface is all that is needed to test the
 // TUI later.
 type ChatClient interface {
+	// Stream sends a chat request and delivers decoded chunks to onChunk.
 	Stream(ctx context.Context, req ChatRequest, onChunk StreamFunc) error
 }
 
 // Client is a ChatClient for OpenAI-compatible servers.
 type Client struct {
+	// baseURL is the trimmed base URL of the OpenAI-compatible API.
 	baseURL string
-	http    *http.Client
+	// http is the HTTP client used for completion requests.
+	http *http.Client
 }
 
 // Compile-time check that Client satisfies ChatClient.

@@ -1,3 +1,4 @@
+// Package config_test verifies configuration behavior from outside the config package.
 package config_test
 
 import (
@@ -7,6 +8,7 @@ import (
 	"github.com/Detroix23/lockness/internal/config"
 )
 
+// TestLoadSaveRoundTrip verifies that Save and Load preserve connection settings.
 func TestLoadSaveRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sub", "config.toml")
 	t.Setenv("LOCKNESS_CONFIG", path)
@@ -35,6 +37,7 @@ func TestLoadSaveRoundTrip(t *testing.T) {
 	}
 }
 
+// TestLoadMissingFileReturnsDefault verifies that a missing file yields defaults.
 func TestLoadMissingFileReturnsDefault(t *testing.T) {
 	t.Setenv("LOCKNESS_CONFIG", filepath.Join(t.TempDir(), "does-not-exist.toml"))
 
@@ -47,6 +50,7 @@ func TestLoadMissingFileReturnsDefault(t *testing.T) {
 	}
 }
 
+// TestConnectionUnknownName verifies that an unknown connection returns an error.
 func TestConnectionUnknownName(t *testing.T) {
 	cfg := config.Default()
 	if _, err := cfg.Connection("nope"); err == nil {

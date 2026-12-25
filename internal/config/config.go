@@ -15,12 +15,24 @@ import (
 	"github.com/pelletier/go-toml/v2"
 )
 
+const (
+	// Environment variable name that holds the lockness config.
+	CONFIGURATION_PATH    string      = "LOCKNESS_CONFIG"
+	DEFAULT_IP            string      = "127.0.0.1"
+	DEFAULT_PORT          int         = 11434
+	PERMISSION_WRITE_FILE os.FileMode = 0o644
+	PERMISSION_MKDIR      os.FileMode = 0o755
+)
+
 // Connection describes one OpenAI-compatible endpoint exposed by an
 // inference server (Ollama, LM Studio, vLLM, llama.cpp server, ...).
 type Connection struct {
+	// Name is the identifier used to select the connection.
 	Name string `toml:"name"`
-	IP   string `toml:"ip"`
-	Port int    `toml:"port"`
+	// IP is the hostname or IP address of the inference server.
+	IP string `toml:"ip"`
+	// Port is the TCP port on which the inference server listens.
+	Port int `toml:"port"`
 }
 
 // URL returns the base URL of the connection's OpenAI-compatible API.
@@ -31,7 +43,8 @@ func (c Connection) URL() string {
 // Config is the root of the user configuration file.
 type Config struct {
 	// Active is the name of the connection used for new chats.
-	Active      string       `toml:"active"`
+	Active string `toml:"active"`
+	// Connections contains the available inference endpoints.
 	Connections []Connection `toml:"connections"`
 }
 
@@ -40,20 +53,20 @@ func Default() Config {
 	return Config{
 		Active: "localhost",
 		Connections: []Connection{
-			{Name: "localhost", IP: "127.0.0.1", Port: 11434},
+			{Name: "localhost", IP: DEFAULT_IP, Port: DEFAULT_PORT},
 		},
 	}
 }
 
 // Path returns the location of the configuration file.
 func Path() (string, error) {
-	if p := os.Getenv("LOCKNESS_CONFIG"); p != "" {
+	if p := os.Getenv(CONFIGURATION_PATH); p != "" {
 		return p, nil
 	}
 
 	dir, err := os.UserConfigDir()
 	if err != nil {
-		return "", fmt.Errorf("resolve user config dir: %w", err)
+		return "", fmt.Errorf("Resolve user config dir: %w", err)
 	}
 	return filepath.Join(dir, "lockness", "config.toml"), nil
 }
@@ -95,10 +108,10 @@ func Save(cfg Config) error {
 		return fmt.Errorf("encode config: %w", err)
 	}
 
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), PERMISSION_MKDIR); err != nil {
 		return fmt.Errorf("create %s: %w", filepath.Dir(path), err)
 	}
-	if err := os.WriteFile(path, data, 0o644); err != nil {
+	if err := os.WriteFile(path, data, PERMISSION_WRITE_FILE); err != nil {
 		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil

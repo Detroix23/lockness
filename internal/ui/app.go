@@ -8,7 +8,7 @@ package ui
 import (
 	"strings"
 
-	"charm.land/bubbletea/v2"
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
 	"github.com/Detroix23/lockness/internal/config"
@@ -18,11 +18,15 @@ import (
 // settings pane section that is "mostly empty" for now) has a single
 // surface to render from.
 type theme struct {
+	// title styles the application heading.
 	title lipgloss.Style
-	text  lipgloss.Style
-	hint  lipgloss.Style
+	// text styles the primary body copy.
+	text lipgloss.Style
+	// hint styles secondary information and key bindings.
+	hint lipgloss.Style
 }
 
+// defaultTheme returns the styles used by the scaffold interface.
 func defaultTheme() theme {
 	return theme{
 		title: lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("12")),
@@ -31,11 +35,13 @@ func defaultTheme() theme {
 	}
 }
 
-// Model is the root Bubble Tea model. In M1 it will own the chat view,
+// Model is the root Bubble Tea model. In the first step, it will own the chat view,
 // the prompt box and the streaming goroutine plumbing.
 type Model struct {
+	// cfg supplies the active connection details shown in the view.
 	cfg config.Config
-	t   theme
+	// t holds the styles used to render the view.
+	t theme
 }
 
 // New returns the root model for the given configuration.
@@ -65,17 +71,23 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m Model) View() tea.View {
 	var b strings.Builder
 
-	b.WriteString(m.t.title.Render(" ⚓ Lockness") + "\n\n")
-	b.WriteString(m.t.text.Render("No chat yet — this is the scaffold milestone.") + "\n\n")
+	b.WriteString(m.t.title.Render(" 🐉 Lockness."))
+	b.WriteString("\n\n")
+	b.WriteString(m.t.text.Render("No chat yet — this is the scaffold milestone."))
+	b.WriteString("\n\n")
 
 	if conn, err := m.cfg.Connection(m.cfg.Active); err == nil {
-		b.WriteString(m.t.text.Render("Active connection: "+conn.Name) + " " +
-			m.t.hint.Render("("+conn.URL()+")") + "\n")
+		b.WriteString(m.t.text.Render("Active connection: " + conn.Name))
+		b.WriteString(" ")
+		b.WriteString(m.t.hint.Render("(" + conn.URL() + ")"))
+		b.WriteString("\n")
 	} else {
-		b.WriteString(m.t.hint.Render("No active connection — add one in the settings pane (M2)") + "\n")
+		b.WriteString(m.t.hint.Render("No active connection — add one in the settings pane (M2)"))
+		b.WriteString("\n")
 	}
 
-	b.WriteString("\n" + m.t.hint.Render("q / ctrl+c to quit"))
+	b.WriteString("\n")
+	b.WriteString(m.t.hint.Render("q / ctrl+c to quit"))
 
 	v := tea.NewView(b.String())
 	v.AltScreen = true
