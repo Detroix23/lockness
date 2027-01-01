@@ -4,6 +4,8 @@
 
 Lockness is a minimal, local-first CLI/TUI agent harness written in Go. It targets small local models (4-8 billion parameters) with low context windows (16k tokens, with 32k as the maximum).
 
+**Inspiration** : coding agentic harnesses like OpenCode, Mistral's Vibe CLI, Pi.
+
 ## Done
 
 - Initialized the repository and README.
@@ -58,13 +60,20 @@ No tool or MCP server should be enabled implicitly.
 ## Working instructions
 
 **General instruction** :
-- Do only **one step at a time** : always plan before acting, and sum up what was done during this step.
+- Do only **one step at a time** : always plan before acting, and sum up what was done during this step. Planning count as a step.
 - Use the `justfile` for all non-destructive commands, including Git. If a command has no recipe, ask before using a direct fallback.
 - Stop and ask before running destructive or state-discarding commands, such as `git reset --hard`, `git clean -fd`, or force-pushes.
 - Edit on `dev` by default. Ask before committing or pushing.
 - Before pushing to `main`, run `just test`, `just vet`, and `just build`; all must pass. Ask for approval before pushing to `main`.
 - If requirements are unclear or a risk is uncertain, stop and ask for details. Clearly state all assumptions and potential errors in your response. The goal is a well-founded app, not a hastily done, unstable piece of software.
 
+
+**Task-completion report**, must be enforced:
+- After every finished task, including tasks that changed no code, provide a chat-only report. Start with a concise overview of what actually changed, the affected files or components, and any relevant verification result. If nothing changed, say so explicitly.
+- If the task added or renamed a function, changed a function body, or added or changed a loop or branch, include a logic tree for the affected function set. Show direct sub-function calls as `caller` → `callee`, and nest loops and branches under the function that contains them.
+- Identify every function, loop, and branch uniquely with `path/to/file.go:start-end:name`. The file and line range must locate the entry exactly; the name is a human-readable label.
+- Give each tree entry a concise technical description of its responsibility, arguments, return values, side effects, or loop/branch condition and action, together with exact source references. Do not paste source code unless the user explicitly requests it.
+- Put the overview before the logic tree. For tasks without the structural changes listed above, omit the tree and keep the report concise. Do not write the report to a file.
 
 **Code instructions**, must be enforced :
 - Every function must do one and only one thing : divide in multiple subfunction a complex function, even if they are used only once.
